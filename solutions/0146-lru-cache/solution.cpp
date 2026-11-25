@@ -1,42 +1,39 @@
-#include <unordered_map>
-#include <cstddef>
-#include <list>
-
 class LRUCache {
 public:
-    LRUCache(int capacity) : m_capacity {capacity} { }
+    LRUCache(std::size_t capacity) : m_capacity {capacity} { }
     
     int get(int key) {
-        if (const auto it {m_cache.find(key)}; it != m_cache.end()) {
-            m_recency.splice(m_recency.end(), m_recency, it->second.first);
-            return it->second.second;
+        if (auto it = m_cache.find(key); it != m_cache.end()) {
+            m_inserted.splice(m_inserted.begin(), m_inserted, it->second.second);
+            return it->second.first;
         }
 
         return -1;
     }
     
     void put(int key, int value) {
-        if (const auto it {m_cache.find(key)}; it != m_cache.end()) {
-            it->second.second = value;
-            m_recency.splice(m_recency.end(), m_recency, it->second.first);
+        if (auto it = m_cache.find(key); it != m_cache.end()) {
+            it->second.first = value;
+            m_inserted.splice(m_inserted.begin(), m_inserted, it->second.second);
             return;
         }
-
-        if (m_recency.size() >= m_capacity) {
-            m_cache.erase(m_recency.front());
-            m_recency.pop_front(); 
+        
+        if (m_inserted.size() == m_capacity) {
+            int to_remove = m_inserted.back();
+            m_inserted.pop_back();
+            m_cache.erase(to_remove);
         }
 
-        m_recency.push_back(key);
-        m_cache[key] = std::pair(std::prev(m_recency.end()), value);
+        m_inserted.push_front(key);
+        m_cache.insert({key, std::pair(value, m_inserted.begin())});
     }
 
 private:
-    int m_capacity {0};
+    std::size_t m_capacity {};
 
-    std::unordered_map<int, std::pair<std::list<int>::iterator, int>> m_cache;
+    std::unordered_map<int, std::pair<int, std::list<int>::iterator>> m_cache;
 
-    std::list<int> m_recency;
+    std::list<int> m_inserted;
 };
 
 /**
