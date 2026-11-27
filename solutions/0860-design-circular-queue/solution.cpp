@@ -1,14 +1,18 @@
 class MyCircularQueue {
+    /*
+        Create a queue of size 4
+                     |
+        [_, 2, 3, 4, _]
+            | 
+    */
 public:
-    MyCircularQueue(std::size_t k) : m_size {k + 1}, m_queue(k + 1) { }
+    MyCircularQueue(int k) : m_size {k + 1}, m_circularQ(k + 1) { }
     
     bool enQueue(int value) {
         if (isFull()) return false;
 
-        m_queue[m_tail] = value;
-
-        m_tail = (m_tail + 1) % m_size;
-        
+        m_circularQ[m_tail] = value;
+        m_tail = (m_tail + 1) % m_size; 
         return true;
     }
     
@@ -16,38 +20,38 @@ public:
         if (isEmpty()) return false;
 
         m_head = (m_head + 1) % m_size;
-        
         return true;
     }
     
     int Front() {
-        return isEmpty() ? -1 : m_queue[m_head];
+        if (!isEmpty()) return m_circularQ[m_head];
+        return -1;
     }
     
     int Rear() {
-        if (isEmpty()) return -1;
-
-        std::size_t lastIdx {(m_tail - 1 + m_size) % m_size};
-        
-        return m_queue[lastIdx];
+        if (!isEmpty()) {
+            int idx = static_cast<std::size_t>((m_tail + m_size - 1) % m_size);
+            return m_circularQ[idx];
+        }
+        return -1;
     }
     
     bool isEmpty() {
-        return m_head == m_tail;
+        return m_tail == m_head;
     }
     
     bool isFull() {
-        return ((m_tail + 1) % m_size) == m_head; 
+        return m_head == (m_tail + 1) % m_size;
     }
 
 private:
-    std::size_t m_size {0};
-    
-    std::size_t m_head {0};
-    
-    std::size_t m_tail {0};
-    
-    std::vector<int> m_queue;
+    int m_size {};
+
+    std::vector<int> m_circularQ {};
+
+    int m_tail {0};
+
+    int m_head {0};
 };
 
 /**
